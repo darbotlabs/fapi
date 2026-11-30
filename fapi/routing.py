@@ -922,10 +922,13 @@ class APIRouter(routing.Router):
             routes=routes,
             redirect_slashes=redirect_slashes,
             default=default,
-            on_startup=on_startup,
-            on_shutdown=on_shutdown,
             lifespan=lifespan,
         )
+        # Store on_startup and on_shutdown handlers for compatibility
+        # They are not passed to Starlette's Router anymore (as of Starlette 1.0+)
+        # but are handled in include_router() and when attaching to FastAPI
+        self.on_startup: Sequence[Callable[[], Any]] = on_startup or []
+        self.on_shutdown: Sequence[Callable[[], Any]] = on_shutdown or []
         if prefix:
             assert prefix.startswith("/"), "A path prefix must start with '/'"
             assert not prefix.endswith("/"), (
@@ -942,6 +945,19 @@ class APIRouter(routing.Router):
         self.route_class = route_class
         self.default_response_class = default_response_class
         self.generate_unique_id_function = generate_unique_id_function
+
+    def add_event_handler(self, event_type: str, func: Callable[[], Any]) -> None:
+        """Add a startup or shutdown event handler.
+        
+        Note: These event handlers are deprecated. Use the lifespan context manager
+        for new code.
+        """
+        assert event_type in ("startup", "shutdown")
+        
+        if event_type == "startup":
+            self.on_startup = list(self.on_startup) + [func]
+        else:
+            self.on_shutdown = list(self.on_shutdown) + [func]
 
     def route(
         self,

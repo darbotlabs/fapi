@@ -1072,6 +1072,14 @@ class FastAPI(Starlette):
         """Load configuration from environment variables."""
         self.config.from_env(prefix)
 
+    def add_event_handler(self, event_type: str, func: Callable[[], Any]) -> None:
+        """Add a startup or shutdown event handler.
+        
+        Note: These event handlers are deprecated. Use the lifespan context manager
+        for new code.
+        """
+        self.router.add_event_handler(event_type, func)
+
     def apply_middleware_definition(self, middleware_def: Any) -> None:
         """Apply a middleware definition to the app."""
         if isinstance(middleware_def, Middleware):
