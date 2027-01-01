@@ -1,6 +1,6 @@
 -e .[all]
 -r requirements-docs-tests.txt
-pytest >=9.1.1,<10.0.0
+pytest >=9.2.0,<10.0.0
 coverage[toml] >= 6.5.0,< 8.0
 mypy ==1.19.1
 dirty-equals ==0.11
